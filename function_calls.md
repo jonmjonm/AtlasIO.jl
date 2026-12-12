@@ -6,7 +6,7 @@ parameters) followed by one `Map` per line. Files may be uncompressed
 (`.jsonl`), gzip-compressed (`.jsonl.gz`), or bzip2-compressed (`.jsonl.bz2`).
 
 The **Julia** library is the full read/write implementation. It reads format
-versions 1 and 2 (see [atlas_format.md](atlas_format.md)) and writes either
+versions 1 and 2 (see [atlas_format.md](docs/src/atlas_format.md)) and writes either
 (v1 by default; `formatVersion=2` on the write functions), and `convertAtlas`
 converts files between them. The **Python** side has the `atlasio` package
 (`python/`), which reads and writes both versions and converts files between them, and the
