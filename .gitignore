@@ -2,3 +2,5 @@ Manifest.toml
 __pycache__
 CLAUDE.md
 .vscode/settings.json
+docs/build/
+docs/Manifest.toml
