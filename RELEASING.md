@@ -11,7 +11,7 @@ from one git tag, `vX.Y.Z` on `main`. The tag:
 
 1. On a branch, bump the version in **both** `Project.toml` and `python/src/atlasio/__init__.py` (`__version__`).
    A test fails if they differ. Add a `CHANGELOG.md` entry, and move the version pins in the docs
-   (`README.md`, `function_calls.md`, `python/README.md`, `PythonReader/AtlasIO.py`, `PythonReader/testAtlas.py`)
+   (`README.md`, `docs/src/python.md`, `python/README.md`, `PythonReader/AtlasIO.py`, `PythonReader/testAtlas.py`)
    to the new tag.
 2. Open a PR, let CI pass, and merge.
 3. Optional dry run: on GitHub, **Actions → Publish Python package → Run workflow**, branch `main`, target

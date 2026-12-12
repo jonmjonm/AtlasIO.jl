@@ -8,6 +8,7 @@
 - The file format description now lives in `docs/src/atlas_format.md` and is a page of the documentation. The root `atlas_format.md` is a short pointer to it, because every Atlas file names that path in its first line.
 - Docs: a "Types and streams" page, and docstrings for `Districting`, `Map` and `close(::Atlas)`; fuller docstrings for `smartOpen` and `AtlasFormatError`, with doctests. No change to behavior.
 - Docs: a "Reading atlases" page (the `eachMap` guide, how JSON values are read, performance tables), a docstring for `eof(::Atlas)`, and doctests for the reading functions. No change to behavior.
+- Docs: "Writing and converting" and "Python" pages. `function_calls.md` is now a short pointer to the documentation, which holds its content; every exported name has a docstring on a page, and a missing docstring now fails the docs build.
 
 ## [0.2.6]
 

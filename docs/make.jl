@@ -16,11 +16,11 @@ makedocs(;
         "File format" => "atlas_format.md",
         "Types and streams" => "types.md",
         "Reading atlases" => "reading.md",
+        "Writing and converting" => "writing.md",
+        "Python" => "python.md",
         "API reference" => "api.md",
     ],
-    # Public names without a docstring are reported but do not fail the build yet.
     checkdocs = :exports,
-    warnonly = [:missing_docs],
 )
 
 deploydocs(; repo = "github.com/jonmjonm/AtlasIO.jl.git", devbranch = "main")
