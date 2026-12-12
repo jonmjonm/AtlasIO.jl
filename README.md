@@ -5,7 +5,7 @@
 
 This repository contains a number of tools to read in and manipulate Atlas files. The primary code is written in the Julia programming language, but it can be used in Python as well. The Julia library and the Python `atlasio` package both read and write Atlas files and convert them between format versions.
 
-For a complete reference of the public functions and types exposed by both the Julia and Python libraries, see [**function_calls.md**](function_calls.md).
+For a complete reference of the public functions and types exposed by both the Julia and Python libraries, see the [**documentation**](https://jonmjonm.github.io/AtlasIO.jl/dev/).
 
 ## Reading Atlas files in Julia
 
@@ -26,8 +26,8 @@ end
 2.5 times faster than reading one map at a time on 8 threads. `eachMapData` is about 6 to 7 times faster than
 reading whole maps, as it skips the district assignment. It closes the file at the end; to stop early and
 close it at once, use `openAtlas(path) do atlas; for m in eachMap(atlas) ... end; end`. The lower-level calls
-(`openAtlas`, `nextMap`, `nextMaps`, and writing with `newAtlas`/`addMap`) are in
-[**function_calls.md**](function_calls.md).
+(`openAtlas`, `nextMap`, `nextMaps`, and writing with `newAtlas`/`addMap`) are in the
+[**documentation**](https://jonmjonm.github.io/AtlasIO.jl/dev/reading/) and [**writing**](https://jonmjonm.github.io/AtlasIO.jl/dev/writing/) pages.
 
 Time per map (µs; [benchmark/bench_eachmap.jl](benchmark/bench_eachmap.jl), Julia 1.13, Apple silicon):
 
@@ -44,7 +44,7 @@ When each map needs real work, give the function to `eachMap` (`eachMap(f, path)
 rather than calling it in the loop body: `f` then runs in the parallel tasks, and only its results are kept.
 With 1–4 ms of work per map this was 3–4 times faster on 8 threads than calling `f` in the loop. `ntasks` sets
 the number of tasks, and `onerror = :skip` leaves out maps that can't be read or for which `f` raises (logging
-the first 10). More detail is under `eachMap` in [function_calls.md](function_calls.md).
+the first 10). More detail is in [Reading atlases](https://jonmjonm.github.io/AtlasIO.jl/dev/reading/).
 
 ## Reading Atlas files in Python
 
@@ -92,7 +92,7 @@ More complete scripts, for reading and for writing, are in [PythonExamples](Pyth
     
 Atlas files contain a collection of map assignments. The format is a specialization of the JSONL format. Each line in an Atlas file is a JSON object. The first three lines describe the particular Atlas. Starting with the fourth line, each line is a JSON object that describes a map assignment. More information can be found in the [**Atlas format**](https://jonmjonm.github.io/AtlasIO.jl/dev/atlas_format/) documentation (source: [`docs/src/atlas_format.md`](docs/src/atlas_format.md)).  
 
-The Julia library's `smartOpen` can open a local file (compressed or not) or an `http://`/`https://` URL directly for reading -- see [**function_calls.md**](function_calls.md) for details.
+The Julia library's `smartOpen` can open a local file (compressed or not) or an `http://`/`https://` URL directly for reading -- see [Types and streams](https://jonmjonm.github.io/AtlasIO.jl/dev/types/) for details.
 
 The Atlas format is the format used by the [Quantifying Gerrymandering](https://duke.is/QGBlog) project's redistricting sampling software, including [**Cycle Walk**](https://duke.is/CycleWalk) and [**Metropolized Forest Recom**](https://duke.is/MFRecom), to save their ensembles of maps.
 
@@ -135,7 +135,7 @@ LICENSE
 * [docs/src/atlas_format.md](docs/src/atlas_format.md) :
     This file contains a description of the Atlas file format (the root `atlas_format.md` only points to it). It describes the JSONL format and the different fields in the JSON objects.
 * [function_calls.md](function_calls.md) :
-    This file documents the public function calls and types of both the Julia and Python libraries (an API reference).
+    This file only points to the documentation site, which documents the public function calls and types of both the Julia and Python libraries (sources in `docs/src/`).
 * [LICENSE](LICENSE) :
     This file contains the license for the repository. The code is licensed under the MIT license.
 * [src](src) directory
