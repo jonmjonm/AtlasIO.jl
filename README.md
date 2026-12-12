@@ -90,7 +90,7 @@ More complete scripts, for reading and for writing, are in [PythonExamples](Pyth
 
 ## Atlas files 
     
-Atlas files contain a collection of map assignments. The format is a specialization of the JSONL format. Each line in an Atlas file is a JSON object. The first three lines describe the particular Atlas. Starting with the fourth line, each line is a JSON object that describes a map assignment. More information can be found in the [**Atlas format**](atlas_format.md) file.  
+Atlas files contain a collection of map assignments. The format is a specialization of the JSONL format. Each line in an Atlas file is a JSON object. The first three lines describe the particular Atlas. Starting with the fourth line, each line is a JSON object that describes a map assignment. More information can be found in the [**Atlas format**](https://jonmjonm.github.io/AtlasIO.jl/dev/atlas_format/) documentation (source: [`docs/src/atlas_format.md`](docs/src/atlas_format.md)).  
 
 The Julia library's `smartOpen` can open a local file (compressed or not) or an `http://`/`https://` URL directly for reading -- see [**function_calls.md**](function_calls.md) for details.
 
@@ -132,8 +132,8 @@ LICENSE
 ## The files contained here are : 
 * [README.md](README.md) : 
     This file contains a description of the repository and how to use it.
-* [atlas_format.md](atlas_format.md) :
-    This file contains a description of the Atlas file format. It describes the JSONL format and the different fields in the JSON objects.
+* [docs/src/atlas_format.md](docs/src/atlas_format.md) :
+    This file contains a description of the Atlas file format (the root `atlas_format.md` only points to it). It describes the JSONL format and the different fields in the JSON objects.
 * [function_calls.md](function_calls.md) :
     This file documents the public function calls and types of both the Julia and Python libraries (an API reference).
 * [LICENSE](LICENSE) :

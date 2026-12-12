@@ -13,6 +13,7 @@ makedocs(;
     ),
     pages = [
         "Home" => "index.md",
+        "File format" => "atlas_format.md",
         "API reference" => "api.md",
     ],
     # Public names without a docstring are reported but do not fail the build yet.

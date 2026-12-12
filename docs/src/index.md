@@ -10,6 +10,5 @@ for m in eachMap("atlas.jsonl.gz")      # m.name, m.districting, m.weight, m.dat
 end
 ```
 
-See the [API reference](api.md) for every exported function and type. The file format is described in
-[`atlas_format.md`](https://github.com/jonmjonm/AtlasIO.jl/blob/main/atlas_format.md), and the Python package
+See the [API reference](api.md) for every exported function and type. The [file format](atlas_format.md) is described on its own page, and the Python package
 `atlasio` is on [PyPI](https://pypi.org/project/atlasio/).
