@@ -1,0 +1,9 @@
+[deps]
+AtlasIO = "d44f5655-1c95-40b4-8e53-9bdb5084f5d6"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[sources]
+AtlasIO = {path = "/Users/jonm/Git/Greg/AtlasIO.jl"}
+
+[compat]
+Documenter = "1"

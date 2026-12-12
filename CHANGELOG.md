@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Documenter.jl documentation (`docs/`), built and deployed to GitHub Pages by `.github/workflows/docs.yml`. No change to the package.
+
 ## [0.2.6]
 
 Julia: fixes to two `Atlas` constructors. No changes in the Python package.
