@@ -2,6 +2,7 @@
 
 
 [![Test CI](https://github.com/jonmjonm/AtlasIO.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/jonmjonm/AtlasIO.jl/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://jonmjonm.github.io/AtlasIO.jl/dev/)
 
 This repository contains a number of tools to read in and manipulate Atlas files. The primary code is written in the Julia programming language, but it can be used in Python as well. The Julia library and the Python `atlasio` package both read and write Atlas files and convert them between format versions.
 
