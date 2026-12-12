@@ -7,6 +7,7 @@
 - Documenter.jl documentation (`docs/`), built and deployed to GitHub Pages by `.github/workflows/docs.yml`. No change to the package.
 - The file format description now lives in `docs/src/atlas_format.md` and is a page of the documentation. The root `atlas_format.md` is a short pointer to it, because every Atlas file names that path in its first line.
 - Docs: a "Types and streams" page, and docstrings for `Districting`, `Map` and `close(::Atlas)`; fuller docstrings for `smartOpen` and `AtlasFormatError`, with doctests. No change to behavior.
+- Docs: a "Reading atlases" page (the `eachMap` guide, how JSON values are read, performance tables), a docstring for `eof(::Atlas)`, and doctests for the reading functions. No change to behavior.
 
 ## [0.2.6]
 

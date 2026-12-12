@@ -598,12 +598,21 @@ and `formatVersion` (`"1"` or `"2"`). Read the maps with [`nextMap`](@ref) (or `
 A file that isn't a valid Atlas (an unparsable or incomplete header, an unknown `weightType`, a format version
 this AtlasIO can't read) raises an [`AtlasFormatError`](@ref) saying what is wrong.
 
-```julia
-atlas = openAtlas(smartOpen("atlas.jsonl.gz", "r"))
-while !eof(atlas)
-    m = nextMap(atlas)
-end
-close(atlas)
+```jldoctest
+julia> atlas = openAtlas(smartOpen(joinpath(pkgdir(AtlasIO), "test", "test.jsonl"), "r"));
+
+julia> atlas.description, atlas.formatVersion, atlas.atlasParam["county"]
+("Test Atlas", "1", 2)
+
+julia> n = 0; while !eof(atlas)
+           nextMap(atlas)
+           n += 1
+       end
+
+julia> n
+14
+
+julia> close(atlas)
 ```
 """
 function openAtlas(io::IO)::Atlas
@@ -677,6 +686,15 @@ The line may be in either format version: its district assignment is read from `
 This is the way to parse map lines you have read yourself (e.g. to parse them in parallel), without
 needing any JSON library: use it instead of `JSON3.read(line, Map{T,W})`, which no longer works since
 AtlasIO 0.2. [`parseBufferToMap`](@ref) does the same with the types taken from an open `Atlas`.
+
+```jldoctest
+julia> line = "{\\"name\\":\\"m\\",\\"weight\\":3,\\"data\\":{\\"a\\":1.0},\\"districting\\":[{\\"[\\\\\\"c\\\\\\", \\\\\\"p\\\\\\"]\\":2}]}";
+
+julia> m = parseMap(line, Dict{String,Any});
+
+julia> m.name, m.weight, m.data, m.districting[("c", "p")]
+("m", 3, Dict{String, Any}("a" => 1.0), 2)
+```
 """
 parseMap(line::AbstractString, ::Type{T}, ::Type{W}=Int64) where {T, W<:Real} = _parseMap(line, T, W, nothing)
 
@@ -712,6 +730,17 @@ that doesn't parse, or isn't in the format version the header declares, raises a
 
 The second form takes the line from `lines`, an `eachline(atlas.io)` iterator the caller holds. For many maps
 at once, `nextMaps` parses in parallel.
+
+```jldoctest
+julia> atlas = openAtlas(smartOpen(joinpath(pkgdir(AtlasIO), "test", "test.jsonl"), "r"));
+
+julia> m = nextMap(atlas);
+
+julia> m.name, m.data["trees"], m.districting[("p2", "c2")]
+("map1", 4, 1)
+
+julia> close(atlas)
+```
 """
 function nextMap(atlas::Atlas)::Map
     eof(atlas.io) && throw(EOFError())
@@ -905,6 +934,21 @@ An iterator over the maps of an atlas, in file order: `for m in eachMap("atlas.j
 the same `Map`s as a `while !eof(atlas); nextMap(atlas); end` loop, without holding more than one batch in
 memory.
 
+```jldoctest
+julia> path = joinpath(pkgdir(AtlasIO), "test", "test.jsonl");
+
+julia> [m.name for m in eachMap(path; max = 3)]
+3-element Vector{String}:
+ "map1"
+ "map2"
+ "map3"
+
+julia> collect(eachMap(m -> m.data["trees"], path; skip = 1, max = 2))
+2-element Vector{Any}:
+ 4
+ 4
+```
+
 With a function `f`, it gives `f(m)` for each map `m` instead, in file order, and `f` runs in the parallel
 tasks that parse the maps. Only `f`'s results are kept, not the parsed maps, so when each map needs real work
 this is much faster than calling `f` in the loop body, which runs serially:
@@ -970,6 +1014,16 @@ eachMap(f, atlas::Atlas; kw...) =
 [`eachMap`](@ref) for [`MapData`](@ref): each map's `name`, `weight` and `data`, without its district
 assignment, which is most of the work of parsing a map: about 6 to 7 times faster. With `f`, it gives `f(d)`
 for each `MapData` `d`, with `f` run in the parallel tasks, as for `eachMap`.
+
+```jldoctest
+julia> path = joinpath(pkgdir(AtlasIO), "test", "test.jsonl");
+
+julia> [(d.name, d.data["param"]) for d in eachMapData(path; max = 3)]
+3-element Vector{Tuple{String, Int64}}:
+ ("map1", 2)
+ ("map2", 2)
+ ("map3", 2)
+```
 """
 eachMapData(path::AbstractString; kw...) = eachMapData(identity, path; kw...)
 eachMapData(atlas::Atlas; kw...) = eachMapData(identity, atlas; kw...)
@@ -1354,6 +1408,11 @@ function smartOpen(fileName::String, io_mode::String; download::Bool=false)::Uni
     return oo
 end
 
+"""
+    eof(atlas::Atlas) -> Bool
+
+`true` when the stream of `atlas` has no more maps to read.
+"""
 function Base.eof(atlas::Atlas)::Bool
     return (Base.eof(atlas.io))
 end
@@ -1363,6 +1422,17 @@ end
 
 Skip the next `numSkip` maps of `atlas` without parsing them (e.g. a burn-in). Throws an `EOFError` if the
 atlas runs out first; the maps before that are still skipped.
+
+```jldoctest
+julia> atlas = openAtlas(smartOpen(joinpath(pkgdir(AtlasIO), "test", "test.jsonl"), "r"));
+
+julia> skipMap(atlas; numSkip = 2);
+
+julia> nextMap(atlas).name
+"map3"
+
+julia> close(atlas)
+```
 """
 function skipMap(atlas::Atlas;numSkip=1)
     count=0
