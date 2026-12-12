@@ -156,6 +156,8 @@ One nice feature of the AtlasIO libraries is that they can read compressed files
 
 One downside of directly writing compressed files is that the files can not be directly examined during the run and might be left in a corrupted state if the run is interrupted. A corrupted file can typically easily be largely recovered using
 
-`` zcat atlas-corrupted.jsonl.gz >  atlas-fixed.jsonl ``
+```sh
+zcat atlas-corrupted.jsonl.gz > atlas-fixed.jsonl
+```
 
 You can also use the `zcat` command to examine a file during a run.
