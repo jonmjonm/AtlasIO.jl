@@ -108,8 +108,42 @@ Atlas{T}(io::IO,description::String,date::String,atlasParam::T,mapParamType::Dat
 "The Atlas format versions this AtlasIO reads (see atlas_format.md). It writes v1."
 const FORMAT_VERSIONS = ("1", "2")
 
+"""
+    Districting = Dict{Tuple{Vararg{String}},Int64}
+
+A map's district assignment: hierarchical region keys, such as `("county", "precinct")`, to the integer
+number of the district each region is in. The tuple keys let one map hold several scales of region at once
+(multi-scale redistricting).
+
+```jldoctest
+julia> d = Districting(("c1", "p1") => 1, ("c1", "p2") => 2);
+
+julia> d[("c1", "p2")]
+2
+```
+"""
 Districting=Dict{Tuple{Vararg{String}},Int64} #Dict{String,Int64}
 
+"""
+    Map{T,W<:Real}
+
+One map of an atlas: its `name::String`, its `districting::`[`Districting`](@ref), its `weight::W` and the
+`data::T` kept with it (usually a `Dict{String,Any}`). [`MapData`](@ref) is the same without the districting.
+
+    Map{T}(; name, districting, weight, data)
+    Map{T}(name, districting, weight, data)
+
+`W` is taken from `weight`. See also `Map{T,W}(x::Dict{String,Any})`, which builds a `Map` from a parsed
+map line.
+
+```jldoctest
+julia> m = Map{Dict{String,Any}}(; name = "map1", districting = Districting(("c1", "p1") => 1),
+                                  weight = 1, data = Dict{String,Any}("trees" => 4));
+
+julia> (m.name, m.weight, m.districting[("c1", "p1")])
+("map1", 1, 1)
+```
+"""
 Base.@kwdef struct Map{T,W<: Real} # T is the data type of the Data about them map. Dict must us string keys
     name::String
     districting::Districting
@@ -529,10 +563,10 @@ end
 """
     AtlasFormatError(msg) <: Exception
 
-Raised by [`openAtlas`](@ref) when the input stream's first three lines don't
-parse as a valid Atlas header -- e.g. the file is some other JSON document
-(a dual-graph file, say) rather than an Atlas, or it's truncated. Carries a
-plain-text `msg` describing what went wrong.
+Raised by [`openAtlas`](@ref), and by the parsing of map lines ([`nextMap`](@ref), [`nextMapData`](@ref),
+[`parseBufferToMap`](@ref), [`parseBufferToMapData`](@ref), [`parseMapData`](@ref)), when the input doesn't
+parse as a valid Atlas: the file is some other JSON document (a dual-graph file, say) rather than an Atlas,
+it is truncated, or a map line is malformed. Carries a plain-text `msg` saying what went wrong.
 """
 struct AtlasFormatError <: Exception
     msg::String
@@ -1214,21 +1248,40 @@ function addMaps(io::IO, maps; formatVersion=1)
     return nb
 end
 
+"""
+    close(atlas::Atlas)
+
+Close the stream underneath `atlas`. Use [`openAtlas`](@ref)`(f, path)` to have it closed for you.
+"""
 function Base.close(atlas::Atlas)
     Base.close(atlas.io)
 end
 
 """
-opens an IO stream which is wrapped in a compression pipe
-if the filename extension suggests it. Currently supports .gz and .bz2.
-Defaults to regular uncompressed writing/reading if not one of these extensions.
-Returns *nothing* if unsure what to do.
+    smartOpen(fileName::String, io_mode::String; download::Bool=false) -> Union{IO,Nothing}
 
-`fileName` may also be an `http://` or `https://` URL, in which case only
-`io_mode=="r"` is supported. By default the URL is streamed and decompressed
-on the fly, without ever writing the whole file to disk. Pass `download=true`
-to instead download the whole resource to a temporary file first (as earlier
-versions did).
+Open an `IO` stream, wrapped in a compression pipe chosen by the extension of `fileName`: `.gz` is gzip,
+`.bz2` is bzip2, anything else is uncompressed. `io_mode` is `"r"`, `"w"` or `"a"`. If the file does not
+exist, the other form is tried (compressed for uncompressed and the reverse). Returns `nothing` if it cannot
+tell what to do.
+
+`fileName` may also be an `http://` or `https://` URL, for which only `io_mode == "r"` is allowed (writing
+raises `ArgumentError`). Compression is read from the URL's path, ignoring any query string or fragment.
+
+- By default (`download=false`) the URL is streamed: a background task feeds the stream as bytes arrive, so
+  reading and decompression start at once, with the whole file neither on disk nor in memory. A cheap `HEAD`
+  request first checks that it exists, so the compressed/uncompressed fallback works as for local files.
+- With `download=true` the whole resource is downloaded to a temporary file first, then opened. The fallback
+  then follows a real 404 from the transfer.
+
+```jldoctest
+julia> io = smartOpen(joinpath(pkgdir(AtlasIO), "test", "test.jsonl"), "r");
+
+julia> readline(io)
+"\\"This is an Atlas for Redistricting Maps\\""
+
+julia> close(io)
+```
 """
 function smartOpen(fileName::String, io_mode::String; download::Bool=false)::Union{IO,Nothing}
     _isURL(fileName) && return _smartOpenURL(fileName, io_mode; download=download)
